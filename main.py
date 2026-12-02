@@ -17,7 +17,7 @@ st.write("시의 주제 : " + subject)
 if st.button("시 작성"):
     with st.spinner("시 작성 중..."):
         last_error = None
-        for model_name in ["gemini-2.5-flash", "gemini-2.0-flash"]:
+        for model_name in ["gemini-3.8-flash", "gemini-flash-latest"]:
             try:
                 response = client.models.generate_content(
                     model=model_name,
