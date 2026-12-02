@@ -1,11 +1,28 @@
+import os
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
+from openai import OpenAI
 import streamlit as st
 
 load_dotenv()
+
+BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+API_KEY = os.getenv("OPENAI_API_KEY")
+
+@st.cache_resource
+def get_model_name(api_key: str) -> str:
+    client = OpenAI(api_key=api_key, base_url=BASE_URL)
+    excluded = ("image", "tts", "audio", "embedding", "computer-use", "robotics")
+    candidates = [
+        m.id for m in client.models.list().data
+        if "flash" in m.id.lower() and not any(word in m.id.lower() for word in excluded)
+    ]
+    return candidates[0] if candidates else "gemini-flash-latest"
+
 chat_model = ChatOpenAI(
-    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-    model="gemini-2.5-flash"
+    base_url=BASE_URL,
+    model=get_model_name(API_KEY),
+    api_key=API_KEY,
 )
 
 st.title("인공지능 시인")
